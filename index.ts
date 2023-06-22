@@ -33,28 +33,31 @@ app.post("/base64", (req: Request, res: Response) => {
     }
 
     // Sección para cargar sus propiedades por defecto en cuerpo.opciones.propiedad, ejemplo:
-    // cuerpo.opciones.footerHtml = 'components/nombre_template/footer-example.html'
-
+    cuerpo.opciones.footerHtml =
+      "components/notificacion-ciudadania/footer.html";
     // Creación y conversión a base64 del archivo pdf
+    let base64 = "";
     new Promise((resolve, reject) => {
-      wkhtmltopdf(cuerpo.html, cuerpo.opciones, (error, stream) => {
+      wkhtmltopdf(cuerpo.html, cuerpo.opciones, (error) => {
         if (error) {
-          reject(error)
+          reject(error);
         }
         // Leemos el archivo y lo devolvemos en base64
-        const base64 = readFileSync(rutaArchivo, { encoding: "base64" });
+        base64 = readFileSync(rutaArchivo, { encoding: "base64" });
         // Borramos el archivo generado
         unlink(rutaArchivo, (error) => {
           reject(error);
         });
         // Enviamos la respuesta con el archivo pdf en base64
-        resolve(res.json({
-          finalizado: true,
-          mensaje: "El documento fúe generado exitosamente",
-          base64,
-        }));
+        resolve(
+          res.json({
+            finalizado: true,
+            mensaje: "El documento fúe generado exitosamente",
+            base64,
+          })
+        );
       });
-    })
+    });
   } catch (e) {
     console.log(e);
     throw res.status(500).json({

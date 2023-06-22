@@ -1,7 +1,10 @@
 {
-  "name": "reportes",
+  "name": "reporteador-backend",
   "version": "1.0.0",
-  "description": "",
+  "description": "Proyecto para generar reportes de html a pdf",
+  "private": true,
+  "author": "agetic@agetic.gob.bo",
+  "license": "LPG-Bolivia",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
@@ -10,8 +13,6 @@
     "dev": "concurrently \"npx tsc --watch\" \"nodemon -q dist/index.js\""
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "@types/wkhtmltopdf": "^0.3.4",
     "dotenv": "^16.1.4",

@@ -1,0 +1,34 @@
+FROM surnet/alpine-node-wkhtmltopdf:18.12.1-0.12.6-small
+RUN mkdir -p /home/node/app/node_modules && chown -R node:node /home/node/app
+WORKDIR /home/node/app
+
+COPY --chown=node:node node_modules ./node_modules
+COPY --chown=node:node dist ./dist
+
+USER node
+ARG CI_COMMIT_SHORT_SHA
+ARG CI_COMMIT_MESSAGE
+ARG CI_COMMIT_REF_NAME
+ENV CI_COMMIT_SHORT_SHA=${CI_COMMIT_SHORT_SHA} \
+    CI_COMMIT_MESSAGE=${CI_COMMIT_MESSAGE} \
+    CI_COMMIT_REF_NAME=${CI_COMMIT_REF_NAME}
+
+FROM build AS production
+USER node
+CMD  ["sh", "-c",  "node dist/src/main"]
+EXPOSE 3000
+
+FROM build AS sandbox
+USER node
+CMD  ["sh", "-c",  "node dist/src/main"]
+EXPOSE 3000
+
+FROM build AS testing
+USER node
+CMD  ["sh", "-c",  "node dist/src/main"]
+EXPOSE 3000
+
+FROM build AS development
+USER node
+CMD  ["sh", "-c",  "node dist/src/main"]
+EXPOSE 3000

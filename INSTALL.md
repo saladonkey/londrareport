@@ -15,10 +15,10 @@
 
 ```bash
 # Clonación del proyecto
-git clone https://gitlab.agetic.gob.bo/agetic/ciudadania/notificador/cid-notificador-backend.git
+git clone https://gitlab.agetic.gob.bo/agetic/agetic/transversales/reporteador/reporteador-backend.git
 
 # Ingresamos dentro de la carpeta del proyecto
-cd cid-notificador-backend
+cd reporteador-backend
 
 # Cambiamos a la rama develop
 git checkout develop

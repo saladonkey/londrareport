@@ -3,6 +3,8 @@ import dotenv from "dotenv";
 import wkhtmltopdf from "wkhtmltopdf";
 import { v4 as uuidv4 } from "uuid";
 import { readFileSync, unlink } from "fs";
+import { existFile, readHtml } from "./utils";
+import { render } from "ejs";
 
 dotenv.config();
 
@@ -66,6 +68,84 @@ app.post("/base64", (req: Request, res: Response) => {
       error: e,
     });
   }
+});
+
+/**
+ * Método para usar plantillas dentro del proyecto
+ * Carga una plantilla de la carpeta templates para devolverla en pdf base64
+ */
+app.post("/plantilla", (req: Request, res: Response) => {
+  try {
+    if (!req.body.plantilla) {
+      throw res.status(412).json({
+        finalizado: false,
+        mensaje: "El campo plantilla es requerido",
+      });
+    }
+    let cuerpo: any = req.body;
+    if (!cuerpo.opciones) {
+      cuerpo.opciones = {};
+    }
+    // Creamos el archivo en el directorio
+    const rutaArchivo = `temp/${uuidv4()}.pdf`;
+    cuerpo.opciones.output = rutaArchivo;
+    if (!cuerpo.opciones.pageSize) {
+      cuerpo.opciones.pageSize = "Letter";
+    }
+
+    // Sección para cargar sus propiedades por defecto en cuerpo.opciones.propiedad, ejemplo:
+    // cuerpo.opciones.<OPTION> = OPTION;
+
+    // Creación y conversión a base64 del archivo pdf
+    if (existFile(`templates/${req.body.plantilla}/footer.ejs`)) {
+      cuerpo.opciones.footerHtml = `http://localhost:${process.env.PORT || 3000}/html?seccion=footer&plantilla=${cuerpo.plantilla}&example=ejemplo`;
+    }
+    if (existFile(`templates/${req.body.plantilla}/header.ejs`)) {
+      cuerpo.opciones.headerHtml = `http://localhost:${process.env.PORT || 3000}/html?seccion=header&plantilla=${cuerpo.plantilla}&example=ejemplo`;
+    }
+    const htmlEJS = render(
+      readHtml(`templates/${req.body.plantilla}/index.ejs`),
+      cuerpo.datos
+    );
+    let base64 = "";
+    new Promise((resolve, reject) => {
+      wkhtmltopdf(htmlEJS, cuerpo.opciones, (error) => {
+        if (error) {
+          reject(error);
+        }
+        // Leemos el archivo y lo devolvemos en base64
+        base64 = readFileSync(rutaArchivo, { encoding: "base64" });
+        // Borramos el archivo generado
+        unlink(rutaArchivo, (error) => {
+          reject(error);
+        });
+        // Enviamos la respuesta con el archivo pdf en base64
+        resolve(
+          res.json({
+            finalizado: true,
+            mensaje: "El documento fúe generado exitosamente",
+            base64,
+          })
+        );
+      });
+    });
+  } catch (e) {
+    console.log(e);
+    throw res.status(500).json({
+      finalizado: false,
+      mensaje: "Ocurrió un error al generar el documento pdf",
+      error: e,
+    });
+  }
+});
+
+app.get("/html", (req: Request, res: Response) => {
+  const query = req.query;
+  const htmlEJS = render(
+    readHtml(`templates/${query.plantilla}/${query.seccion}.ejs`),
+    query
+  );
+  res.send(htmlEJS);
 });
 
 app.listen(port, () => {

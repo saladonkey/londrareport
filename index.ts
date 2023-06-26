@@ -35,8 +35,7 @@ app.post("/base64", (req: Request, res: Response) => {
     }
 
     // Sección para cargar sus propiedades por defecto en cuerpo.opciones.propiedad, ejemplo:
-    cuerpo.opciones.footerHtml =
-      "components/notificacion-ciudadania/footer.html";
+    // cuerpo.opciones.<OPCION> = <VALOR>
     // Creación y conversión a base64 del archivo pdf
     let base64 = "";
     new Promise((resolve, reject) => {

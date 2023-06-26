@@ -3,7 +3,7 @@ import dotenv from "dotenv";
 import wkhtmltopdf from "wkhtmltopdf";
 import { v4 as uuidv4 } from "uuid";
 import { readFileSync, unlink } from "fs";
-import { existFile, readHtml } from "./utils";
+import { convertParamsToQuery, existFile, readHtml } from "./utils";
 import { render } from "ejs";
 
 dotenv.config();
@@ -98,10 +98,18 @@ app.post("/plantilla", (req: Request, res: Response) => {
 
     // Creación y conversión a base64 del archivo pdf
     if (existFile(`templates/${req.body.plantilla}/footer.ejs`)) {
-      cuerpo.opciones.footerHtml = `http://localhost:${process.env.PORT || 3000}/html?seccion=footer&plantilla=${cuerpo.plantilla}&example=ejemplo`;
+      cuerpo.opciones.footerHtml = `http://localhost:${
+        process.env.PORT || 3000
+      }/html?seccion=footer&plantilla=${cuerpo.plantilla}${convertParamsToQuery(
+        cuerpo.datos
+      )}`;
     }
     if (existFile(`templates/${req.body.plantilla}/header.ejs`)) {
-      cuerpo.opciones.headerHtml = `http://localhost:${process.env.PORT || 3000}/html?seccion=header&plantilla=${cuerpo.plantilla}&example=ejemplo`;
+      cuerpo.opciones.headerHtml = `http://localhost:${
+        process.env.PORT || 3000
+      }/html?seccion=header&plantilla=${cuerpo.plantilla}${convertParamsToQuery(
+        cuerpo.datos
+      )}`;
     }
     const htmlEJS = render(
       readHtml(`templates/${req.body.plantilla}/index.ejs`),

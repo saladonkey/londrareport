@@ -11,6 +11,9 @@ export function existFile(path: string) {
 }
 
 export function convertParamsToQuery(params: any) {
+  if(!params) {
+    return ""
+  }
   let result = "";
   Object.keys(params).forEach((key) => {
     result += "&";

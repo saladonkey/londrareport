@@ -90,34 +90,3 @@ docker run -dp <PUERTO_LOCAL>:3000 <NOMBRE_CONTENEDOR>
 | `PORT`   | `3000`            | Puerto en el que se levantará la aplicación. |
 
 \*\*\* La URL de despliegue sería: `http://localhost:3000/`
-
-**Nota.-**
-
-- Las cadenas html deben tener los archivos como fuentes, imágenes, etc... en base64 o enlaces con el protocolo http://, https:// correctamente escritos para que no falle la generación del pdf
-- El sistema recibe las peticiones en la ruta <BASE_URL>/base64
-- Ejemplo de la peticion:
-
-```
-POST /basa64
-Formato:
-{
-  "html": Cadena html,
-  "opciones": {
-    Opciones
-  }
-}
-
-Ejemplo:
-{
-  "html": "<h1>Hola mundo</h1>",
-  "opciones": {
-    "footerRight": "Página [page]/[toPage]",
-    "pageSize": "A4"
-  }
-}
-```
-
-- El tamaño de página por defecto es `Letter` (carta)
-- Para ver todas las opciones disponibles, puede visitar su documentación en https://wkhtmltopdf.org/usage/wkhtmltopdf.txt
-- Para usar los comandos es necesario llevarlo a la siguiente sintaxis de ejemplo: '`--footer-right`' => '`footerRight`'
-- Si desea realizar un diseño avanzado de la cabecera o pie de página de los pdf's se deja un archivo html de ejemplo en la carpeta `/components` para renderizar los números de página, cargar su diseño en la propiedad `footerHtml` o `headerHtml`, ejemplo: `cuerpo.opciones.footerHtml = 'components/footer-example.html'`

@@ -1,4 +1,4 @@
-# Reportes
+# Servicio de reportes
 
 <p>
   <a href="./">
@@ -24,12 +24,8 @@
 Documentación relacionada con el proyecto:
 
 1. [Instalación y Configuración](INSTALL.md)
-
-## Changelog
-
-1. Generar tag de la versión
-
-   > Cambiar el número de versión en archivo `package.json`
+2. [Arquitectura de directorios](docs/ARQUITECTURA.md)
+3. [Manual de uso](docs/MANUAL.md)
 
 ## Colaboradores
 

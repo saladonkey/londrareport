@@ -1,4 +1,4 @@
-FROM surnet/alpine-node-wkhtmltopdf:18.12.1-0.12.6-small AS build
+FROM hub.agcs.agetic.gob.bo/dockerhub-proxy/surnet/alpine-node-wkhtmltopdf:18.12.1-0.12.6-small AS build
 RUN mkdir -p /home/node/app/node_modules && chown -R node:node /home/node/app
 WORKDIR /home/node/app
 
@@ -16,7 +16,7 @@ RUN npm ci
 RUN npm run build
 RUN npm ci --production --no-optional
 
-FROM surnet/alpine-node-wkhtmltopdf:18.12.1-0.12.6-small AS release
+FROM hub.agcs.agetic.gob.bo/dockerhub-proxy/surnet/alpine-node-wkhtmltopdf:18.12.1-0.12.6-small AS release
 RUN mkdir -p /home/node/app/node_modules && mkdir -p /home/node/app/dist  && chown -R node:node /home/node/app
 WORKDIR /home/node/app
 

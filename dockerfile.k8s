@@ -15,20 +15,20 @@ ENV CI_COMMIT_SHORT_SHA=${CI_COMMIT_SHORT_SHA} \
 
 FROM build AS production
 USER node
-CMD  ["sh", "-c",  "node dist/src/main"]
+CMD  ["sh", "-c",  "node dist/index"]
 EXPOSE 3000
 
 FROM build AS sandbox
 USER node
-CMD  ["sh", "-c",  "node dist/src/main"]
+CMD  ["sh", "-c",  "node dist/index"]
 EXPOSE 3000
 
 FROM build AS testing
 USER node
-CMD  ["sh", "-c",  "node dist/src/main"]
+CMD  ["sh", "-c",  "node dist/index"]
 EXPOSE 3000
 
 FROM build AS development
 USER node
-CMD  ["sh", "-c",  "node dist/src/main"]
+CMD  ["sh", "-c",  "node dist/index"]
 EXPOSE 3000

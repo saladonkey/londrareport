@@ -20,7 +20,7 @@ Obtener versión:
     expire_in: 20min
 
 Build:
-  image: hub.upat.agetic.gob.bo/dockerhub-proxy/library/node:18-apine
+  image: hub.upat.agetic.gob.bo/dockerhub-proxy/library/node:18-alpine
   stage: build
   rules:
     - if: $CI_COMMIT_BRANCH =~ /test.*/

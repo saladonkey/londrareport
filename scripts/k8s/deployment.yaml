@@ -1,0 +1,85 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reporteador-backend-testing-deploy
+  namespace: testing
+  labels:
+    app: reporteador-backend-testing
+    version: 0.1.0
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3 
+  selector:
+    matchLabels:
+      app: reporteador-backend-testing
+      version: 0.1.0
+  template:
+    metadata:
+      annotations:
+        gitlabCommit: "4f6685b9"
+        timestamp: "2023-07-04 21:16:43.276909783 +0000 UTC m=+0.172095850"
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/role: k8s-59-test-testing-role
+        vault.hashicorp.com/log-level: debug
+        vault.hashicorp.com/auth-path: auth/k8s-59-test-testing
+        vault.hashicorp.com/agent-inject-secret-vars.sh: upat/testing/reporteador/reporteador-backend/k8s
+        vault.hashicorp.com/agent-inject-template-vars.sh: |
+          #!/bin/sh
+          echo vars
+          {{- with secret "upat/testing/reporteador/reporteador-backend/k8s" -}}
+          {{ range $k, $v := .Data }}
+          echo "export {{ $k }}='{{ $v }}'"
+          export {{ $k }}='{{ $v }}'
+          echo "{{ $k }}='{{ $v }}'" >> /home/node/app/.env
+          {{ end }}
+          {{- end }}
+
+        vault.hashicorp.com/agent-inject-secret-credentials.txt: upat/testing/reporteador/reporteador-backend/k8s
+        vault.hashicorp.com/agent-inject-template-credentials.txt: |
+          {{- with secret "upat/testing/reporteador/reporteador-backend/k8s" -}}
+          {{ range $k, $v := .Data }}
+          export {{ $k }}='{{ $v }}'
+          {{ end }}
+          {{- end }}
+        vault.hashicorp.com/agent-inject-secret-env.txt: upat/testing/reporteador/reporteador-backend/k8s
+        vault.hashicorp.com/agent-inject-template-env.txt: |
+          {{- with secret "upat/testing/reporteador/reporteador-backend/k8s" -}}
+          {{ range $k, $v := .Data }}
+          {{ $k }}={{ $v }}
+          {{ end }}
+          {{- end }}
+      labels:
+        app: reporteador-backend-testing
+        version: 0.1.0
+    spec:
+      serviceAccountName: vault-testing-serviceaccount
+      imagePullSecrets:
+      - name: reporteador-backend-testing-harbor
+      volumes:
+      - name: share-volume
+        emptyDir: {}
+      - name: shared-log
+        emptyDir: {}
+      containers:
+      - name: reporteador-backend-testing
+        image: 'hub.upat.agetic.gob.bo/reporteador/reporteador-backend:4f6685b9'
+        imagePullPolicy: Always
+        command: ['sh', '-c',  'sh /vault/secrets/vars.sh && source /vault/secrets/credentials.txt &&  node dist/index']
+        ports:
+        - containerPort: 3000
+        volumeMounts:
+        - name: share-volume
+          mountPath: "/etc/profile.d"
+        - name: shared-log
+          mountPath: "/tmp"
+        env:
+        - name: TZ
+          value: "America/La_Paz"
+        resources:
+          limits:
+            memory: "480Mi"
+            cpu: "1000m"
+          requests:
+            memory: "128Mi"
+            cpu: "100m"

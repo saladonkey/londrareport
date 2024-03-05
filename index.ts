@@ -12,6 +12,7 @@ const app: Express = express();
 const port = process.env.PORT || 3000;
 
 app.use(express.json({ limit: "25mb" }));
+app.use(express.static("public"));
 
 app.get("/", (req: Request, res: Response) => {
   res.send("Servicio funcionando correctamente");
@@ -85,6 +86,8 @@ app.post("/plantilla", (req: Request, res: Response) => {
     if (!cuerpo.opciones) {
       cuerpo.opciones = {};
     }
+    // Añadimos el puerto de la aplicación para lectura de archivos públicos del servidor
+    cuerpo.datos.port = process.env.PORT || 3000
     // Creamos el archivo en el directorio
     const rutaArchivo = `temp/${uuidv4()}.pdf`;
     cuerpo.opciones.output = rutaArchivo;

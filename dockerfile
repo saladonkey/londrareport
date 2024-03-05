@@ -3,10 +3,6 @@ RUN mkdir -p /home/node/app/node_modules && chown -R node:node /home/node/app
 WORKDIR /home/node/app
 
 COPY --chown=node:node . .
-USER root
-
-# Instalación de bash para que la librería wkhtmltopdf se ejecute por consola
-RUN apk add --no-cache bash
 
 USER node
 RUN npm set registry https://registry.agcs.agetic.gob.bo/
@@ -22,6 +18,13 @@ WORKDIR /home/node/app
 
 COPY  --from=build --chown=node:node /home/node/app/node_modules ./node_modules
 COPY  --from=build --chown=node:node /home/node/app/dist ./dist
+COPY  --from=build --chown=node:node /home/node/app/temp ./temp
+COPY  --from=build --chown=node:node /home/node/app/templates ./templates
+
+USER root
+
+# Instalación de bash para que la librería wkhtmltopdf se ejecute por consola
+RUN apk add --no-cache bash
 
 USER node
 ARG CI_COMMIT_SHORT_SHA

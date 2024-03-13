@@ -20,6 +20,7 @@ COPY  --from=build --chown=node:node /home/node/app/node_modules ./node_modules
 COPY  --from=build --chown=node:node /home/node/app/dist ./dist
 COPY  --from=build --chown=node:node /home/node/app/temp ./temp
 COPY  --from=build --chown=node:node /home/node/app/templates ./templates
+COPY  --from=build --chown=node:node /home/node/app/public ./public
 
 USER root
 

@@ -6,6 +6,7 @@ COPY --chown=node:node node_modules ./node_modules
 COPY --chown=node:node dist ./dist
 COPY --chown=node:node temp ./temp
 COPY --chown=node:node templates ./templates
+COPY --chown=node:node public ./public
 
 USER root
 

@@ -1,7 +1,13 @@
 # Servicio de reportes - Manual de uso
 
-## Enpoints disponibles
+## Uso de recursos externos(imágenes, js, css, etc)
+
+Para usar recursos externos como scripts javascript que ayudan en la visualización de QR's, Chart's, etc... o imágenes en diferentes formatos o estilos personalizados para los diferentes documentos usar el directorio `/public` y hacer referencia desde los documentos html(ejs) para que se carguen y ejecuten en la página
+
+## Endpoints disponibles
+
 **Conversión de html a pdf**
+
 - Url: /base64
 - Método: POST
 
@@ -17,7 +23,7 @@
 # OPCIONES: Opciones de wkhtmltopdf
 ```
 
-```bash
+```
 # Ejemplo:
 {
   "html": "<h1>Hola mundo</h1>",
@@ -30,15 +36,23 @@
 ```
 
 **Uso de plantillas personalizadas (EJS)**
+
 - Url: /plantilla
 - Método: POST
+
 ```
 # Formato:
 {
   "plantilla": "<NOMBRE_PLANTILLA>",
+  "header": { // Opcional, buscará el archivo header.ejs de la plantilla, si no existe no lo renderizará en el pdf
+    <DATOS_HEADER>
+  }
   "datos": {
     <DATOS_PLANTILLA>
   },
+  "footer": { // Opcional, buscará el archivo footer.ejs de la plantilla, si no existe no lo renderizará en el pdf
+    <DATOS_FOOTER>
+  }
   "opciones": {
     <OPCIONES>
   }
@@ -55,10 +69,14 @@
 # Ejemplo:
 {
   "plantilla": "ejemplo",
+  "header": {
+      "header": "Variable renderizada en el header con ejs"
+  },
   "datos": {
-    "example": "Variable renderizada con ejs",
-    "footer": "Variable renderizada en el footer con ejs",
-    "header": "Variable renderizada en el header con ejs"
+      "example": "Plantilla 1"
+  },
+  "footer": {
+      "footer": "Variable renderizada en el footer con ejs"
   },
   "opciones": {
     "pageSize": "A4"
@@ -74,3 +92,105 @@
 **Nota.-**
 
 - Las cadenas html deben tener los archivos como fuentes, imágenes, etc... en base64 o enlaces con el protocolo http://, https:// correctamente escritos para que no falle la generación del pdf
+
+**Uso de plantillas personalizadas multiples (EJS)**
+
+- Url: /multiplantilla
+- Método: POST
+
+```
+# Formato:
+{
+  "plantillas": "<ARRAY_PLANTILLAS>"
+}
+# ARRAY_PLANTILLAS: Es el array de plantillas que deben estar en el formato de petición del anterior apartado de plantillas personalizadas EJS
+```
+
+```
+# Ejemplo:
+{
+  "plantillas": [
+    {
+      "plantilla": "ejemplo",
+      "header": {
+          "header": "Variable renderizada en el header con ejs"
+      },
+      "datos": {
+          "example": "Plantilla 1"
+      },
+      "footer": {
+          "footer": "Variable renderizada en el footer con ejs"
+      },
+      "opciones": {
+        "pageSize": "A4"
+      }
+    },
+    {
+      "plantilla": "ejemplo",
+      "header": {
+          "header": "Variable renderizada en el header con ejs"
+      },
+      "datos": {
+          "example": "Plantilla 2"
+      },
+      "footer": {
+          "footer": "Variable renderizada en el footer con ejs"
+      },
+      "opciones": {
+        "pageSize": "A4"
+      }
+    },
+    {
+      "plantilla": "ejemplo",
+      "header": {
+          "header": "Variable renderizada en el header con ejs"
+      },
+      "datos": {
+          "example": "Plantilla 2"
+      },
+      "footer": {
+          "footer": "Variable renderizada en el footer con ejs"
+      },
+      "opciones": {
+        "pageSize": "A4"
+      }
+    }
+  ]
+}
+# Este ejemplo viene por defecto para poder probar la endpoint y la estructura de archivos de la plantilla
+```
+- Todas las configuraciones y opciones del anterior apartado de plantilla personalizada con EJS se encuentran disponibles para cada objeto del array
+
+**Uso de marcas de agua**
+
+Las marcas de agua estan disponibles en las endpoints
+- /plantilla
+- /multiplantilla
+
+Se debe enviar como parámetro "wkWaterMark" dentro de la petición
+```
+# Ejemplo:
+{
+  "plantilla": "ejemplo",
+  "header": {
+      "header": "Variable renderizada en el header con ejs"
+  },
+  "datos": {
+      "example": "Plantilla 1"
+  },
+  "footer": {
+      "footer": "Variable renderizada en el footer con ejs"
+  },
+  "wkWaterMark": {
+    "x": 130, // Posición en el eje x (opcional, valor por defecto 130)
+    "y": 170, // Posición en el eje y (opcional, valor por defecto 170)
+    "size": 90, // Tamaño de la fuente (opcional, valor por defecto 90)
+    "text": "PRELIMINAR", // Texto de la marca de agua (obligatorio, sin valor por defecto)
+    "opacity": 0.5 // Opacidad de la marca de agua de 0 a 1 (opcional, valor por defecto 1)
+  },
+  "opciones": {
+    "pageSize": "Letter"
+  }
+}
+```
+Si se requiere una personalización más compleja se puede modificar los parámetros del en el documento `/utils/index.ts` en la función `waterMarkFile`

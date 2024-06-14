@@ -4,6 +4,13 @@ WORKDIR /home/node/app
 
 COPY --chown=node:node node_modules ./node_modules
 COPY --chown=node:node dist ./dist
+COPY --chown=node:node temp ./temp
+COPY --chown=node:node templates ./templates
+
+USER root
+
+# Instalación de bash para que la librería wkhtmltopdf se ejecute por consola
+RUN apk add --no-cache bash
 
 USER node
 ARG CI_COMMIT_SHORT_SHA

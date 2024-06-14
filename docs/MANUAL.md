@@ -1,5 +1,9 @@
 # Servicio de reportes - Manual de uso
 
+## Uso de recursos externos(imágenes, js, css, etc)
+
+Para usar recursos externos como scripts javascript que ayudan en la visualización de QR's, Chart's, etc... o imágenes en diferentes formatos o estilos personalizados para los diferentes documentos usar el directorio `/public` y hacer referencia desde los documentos html(ejs) para que se carguen y ejecuten en la página
+
 ## Endpoints disponibles
 
 **Conversión de html a pdf**

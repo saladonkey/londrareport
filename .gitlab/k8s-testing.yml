@@ -1,283 +1,72 @@
-Build:
-  image: hub.upat.agetic.gob.bo/dockerhub-proxy/surnet/alpine-node-wkhtmltopdf:18.12.1-0.12.6-small
+Merge Build:
+  image: hub.agcs.agetic.gob.bo/kaniko/kaniko-debug:1.35.0
   stage: build
   rules:
-    - if: $CI_COMMIT_BRANCH =~ /test.*/
-      when: always
-      allow_failure: false
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+      when: on_success
   tags:
-    - kubernetes-runner-test
+    - k8s-uit
   script:
-    - npm set registry https://registry.agcs.agetic.gob.bo
-    - npm set strict-ssl false
-    - npm ci
-    - npm run build
-  extends: .dependencies_cache
-  cache:
-    policy: pull-push
-  artifacts:
-    paths:
-      - dist/
-      - node_modules/
-    expire_in: 20min
-
-Obtener versión:
-  image: hub.upat.agetic.gob.bo/dockerhub-proxy/alpine/git:v2.36.3
-  stage: build
-  rules:
-  - if: $TIPO_EJECUCION == 'ejecutar-pruebas'
-    when: always  
-  - if: $CI_COMMIT_BRANCH =~ /test.*/
-    when: manual
-  - if: $TIPO_EJECUCION != 'ejecutar-pruebas'
-    when: never
-  tags:
-    - kubernetes-runner-test
-  script:
-    - GIT_DESCRIBE=$(git describe --tags --always)
-    - APP_VERSION=${GIT_DESCRIBE%%_*}
-    - echo $APP_VERSION > version.txt
-  artifacts:
-    paths:
-      - version.txt
-    expire_in: 20min
-  allow_failure: true
-  when: manual
-
-Verificar paquetes:
-  image: hub.upat.agetic.gob.bo/dockerhub-proxy/library/opensecurity/nodejsscan:latest
-  stage: test
-  rules:
-  - if: $TIPO_EJECUCION == 'ejecutar-pruebas'
-    when: always  
-  - if: $CI_COMMIT_BRANCH =~ /test.*/
-    when: manual
-  - if: $TIPO_EJECUCION != 'ejecutar-pruebas'
-    when: never
-  tags:
-    - kubernetes-runner-test
-  script:
-    - njsscan .
-  allow_failure: true
-  when: manual
-
-Ejecutar tests de integración:
-  image: hub.upat.agetic.gob.bo/dockerhub-proxy/surnet/alpine-node-wkhtmltopdf:18.12.1-0.12.6-small
-  stage: test
-  rules:
-  - if: $TIPO_EJECUCION == 'ejecutar-pruebas'
-    when: always  
-  - if: $CI_COMMIT_BRANCH =~ /test.*/
-    when: manual
-  - if: $TIPO_EJECUCION != 'ejecutar-pruebas'
-    when: never
-  tags:
-    - kubernetes-runner-test
-  script:
-    - npm test
-  allow_failure: true
-  when: manual
-
-Ejecutar tests de covertura:
-  image: hub.upat.agetic.gob.bo/dockerhub-proxy/surnet/alpine-node-wkhtmltopdf:18.12.1-0.12.6-small
-  stage: test
-  rules:
-  - if: $TIPO_EJECUCION == 'ejecutar-pruebas'
-    when: always  
-  - if: $CI_COMMIT_BRANCH =~ /test.*/
-    when: manual
-  - if: $TIPO_EJECUCION != 'ejecutar-pruebas'
-    when: never
-  tags:
-    - kubernetes-runner-test
-  script:
-    - npm run test:cov
-  allow_failure: true
-  when: manual
-
-Generando reporte de calidad sonarqube:
-  image: hub.upat.agetic.gob.bo/dockerhub-proxy/library/sonarsource/sonar-scanner-cli:4.5
-  stage: test
-  rules:
-  - if: $TIPO_EJECUCION == 'ejecutar-pruebas'
-    when: always  
-  - if: $CI_COMMIT_BRANCH =~ /test.*/
-    when: manual
-  - if: $TIPO_EJECUCION != 'ejecutar-pruebas'
-    when: never
-  tags:
-    - kubernetes-runner-test
-  before_script:
-    - wget $VAULT_DOMAIN/v1/$VAULT_ROOT_PATH/$CI_COMMIT_REF_NAME/$CI_PROJECT_NAME/qa --header "X-Vault-Token:$VAULT_TOKEN" -O qa.json
-    - export SONARQUBE_REPO_TOKEN=$(grep -o '"SONARQUBE_REPO_TOKEN":\ *"[^"]*"' qa.json | grep -o '"[^"]*"$' | sed -e 's/^"//' | sed -e 's/"$//')
-    - export SONARQUBE_REPO_URL=$(grep -o '"SONARQUBE_REPO_URL":\ *"[^"]*"' qa.json | grep -o '"[^"]*"$' | sed -e 's/^"//' | sed -e 's/"$//')
-    - wget $VAULT_DOMAIN/v1/$VAULT_ROOT_PATH/$CI_COMMIT_REF_NAME/$CI_PROJECT_NAME/app --header "X-Vault-Token:$VAULT_TOKEN" -O app.json
-    - export REFRESH_TOKEN_NAME=$(grep -o '"REFRESH_TOKEN_NAME":\ *"[^"]*"' app.json | grep -o '"[^"]*"$' | sed -e 's/^"//' | sed -e 's/"$//')
-    - export REFRESH_TOKEN_SECURE=$(grep -o '"REFRESH_TOKEN_SECURE":\ *"[^"]*"' app.json | grep -o '"[^"]*"$' | sed -e 's/^"//' | sed -e 's/"$//')
-    - export REFRESH_TOKEN_PATH=$(grep -o '"REFRESH_TOKEN_PATH":\ *"[^"]*"' app.json | grep -o '"[^"]*"$' | sed -e 's/^"//' | sed -e 's/"$//')
-    - export APP_VERSION=$(cat version.txt)
-  script:
-    - npm run test:cov
-    - cat test-report.xml
-    - sonar-scanner -Dsonar.projectKey=$CI_PROJECT_NAME -Dsonar.host.url=$SONARQUBE_REPO_URL -Dsonar.login=$SONARQUBE_REPO_TOKEN -Dsonar.projectVersion=$APP_VERSION
-  allow_failure: true
-  when: manual
-
-RetireJS:
-  image: hub.upat.agetic.gob.bo/dockerhub-proxy/surnet/alpine-node-wkhtmltopdf:18.12.1-0.12.6-small
-  stage: sast
-  rules:
-  - if: $TIPO_EJECUCION == 'ejecutar-pruebas'
-    when: always  
-  - if: $CI_COMMIT_BRANCH =~ /test.*/
-    when: manual
-  - if: $TIPO_EJECUCION != 'ejecutar-pruebas'
-    when: never
-  tags:
-    - kubernetes-runner-test
-  variables:
-    ELK_URL_RETIREJS: http://192.168.21.70:5001 
-    SCAN_RETIRE: scan_retire_$CI_COMMIT_SHORT_SHA.json
-  before_script:
-    - npm set registry https://registry.agcs.agetic.gob.bo
-    - npm set strict-ssl false
-    - npm i -g retire
-    - retire -V
-  script:
-    - retire --colors -v --outputformat json --outputpath $SCAN_RETIRE
-    - curl --data-binary @$SCAN_RETIRE -H "app_name:retire_$CI_PROJECT_NAME" -H "version_app:$CI_COMMIT_SHORT_SHA" -H "Content-Type:application/json" $ELK_URL_RETIREJS
-    - retire --colors -v --severity critical --outputformat json
-  artifacts:
-    paths:
-      - $SCAN_RETIRE
-    expire_in: 1 month
-  allow_failure: true
-  when: manual
-
-Snyk:
-  image: hub.upat.agetic.gob.bo/dockerhub-proxy/surnet/alpine-node-wkhtmltopdf:18.12.1-0.12.6-small
-  stage: sast
-  rules:
-  - if: $TIPO_EJECUCION == 'ejecutar-pruebas'
-    when: always  
-  - if: $CI_COMMIT_BRANCH =~ /test.*/
-    when: manual
-  - if: $TIPO_EJECUCION != 'ejecutar-pruebas'
-    when: never
-  tags:
-    - kubernetes-runner-test
-  variables:
-    SCAN_SNYK: scan_snyk_$CI_COMMIT_SHORT_SHA.json
-    ELK_URL_SNYK: http://192.168.21.70:5002 
-  before_script:
-    - npm set registry https://registry.agcs.agetic.gob.bo
-    - npm set strict-ssl false
-    - npm i -g snyk
-    - snyk -v
-    - snyk auth $SAST_SNYK_KEY
-  script:
-    - snyk test --quiet --json-file-output=$SCAN_SNYK || true
-    - curl --data-binary @$SCAN_SNYK -H "app_name:snyk_$CI_PROJECT_NAME" -H "version_app:$CI_COMMIT_SHORT_SHA" -H "Content-Type:application/json" $ELK_URL_SNYK
-  artifacts:
-    paths:
-      - $SCAN_SNYK
-    expire_in: 1 month
-  allow_failure: true
-  when: manual
-
-Trivy:
-  image: hub.upat.agetic.gob.bo/dockerhub-proxy/library/docker:19.03.12
-  stage: sast
-  rules:
-  - if: $TIPO_EJECUCION == 'ejecutar-pruebas'
-    when: always  
-  - if: $CI_COMMIT_BRANCH =~ /test.*/
-    when: manual
-  - if: $TIPO_EJECUCION != 'ejecutar-pruebas'
-    when: never
-  tags:
-    - kubernetes-runner-test
-  variables:
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ''
-    IMAGE_NAME: '$CI_PROJECT_NAME-$CI_COMMIT_SHORT_SHA'
-    TRIVY_URL_VERSION: https://api.github.com/repos/aquasecurity/trivy/releases/latest
-    SCAN_TRIVY: trivy-report_$CI_COMMIT_SHORT_SHA.json
-    URL_ELK: http://192.168.21.70:5000 
-  services:
-    - name: docker:19.03.12-dind
-  before_script:
-    - export TRIVY_VERSION=$(wget -qO - "$TRIVY_URL_VERSION"|grep '"tag_name":' | sed -E 's/.*"v([^"]+)".*/\1/')
-    - echo $TRIVY_VERSION
-    - export TRIVY_URL=https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_linux-64bit.tar.gz
-    - echo $TRIVY_URL
-    - wget --no-verbose $TRIVY_URL -O - |tar -zxvf -
-    - apk add curl
-  script:
-    - docker build -t $IMAGE_NAME .
-    - docker images
-    - ./trivy --version
-    - ./trivy --exit-code 0 --cache-dir .trivycache/ --no-progress --format template --template "@contrib/gitlab.tpl" -o $SCAN_TRIVY $IMAGE_NAME
-    - curl --data-binary @$SCAN_TRIVY -H "app_name:trivy_$CI_PROJECT_NAME" -H "version_app:$CI_COMMIT_SHORT_SHA" -H "Content-Type:application/json" $URL_ELK
-    - ./trivy --exit-code 0 --cache-dir .trivycache/ --no-progress --severity HIGH $IMAGE_NAME
-    - ./trivy --exit-code 1 --cache-dir .trivycache/ --no-progress --severity CRITICAL $IMAGE_NAME
-  artifacts:
-    paths:
-      - $SCAN_TRIVY
-  allow_failure: true
-  when: manual
+    - 'wget "$VAULT_DOMAIN/v1/$VAULT_ROOT_PATH/data/$CLUSTER_NAME/$PATH_FOLDER/transversales/infraestructura/harbor" --header "X-Vault-Token: $VAULT_TOKEN" -O harbor.json'
+    - export IR_CHART_NAME=$(grep -o '"IR_CHART_NAME":\ *"[^"]*"' harbor.json | grep -o '"[^"]*"$' | sed -e 's/^"//' -e 's/"$//')
+    - export IR_DOMAIN=$(grep -o '"IR_DOMAIN":\ *"[^"]*"' harbor.json | grep -o '"[^"]*"$' | sed -e 's/^"//' -e 's/"$//')
+    - export IR_IOP_REPO=$(grep -o '"IR_IOP_REPO":\ *"[^"]*"' harbor.json | grep -o '"[^"]*"$' | sed -e 's/^"//' -e 's/"$//')
+    - export IR_PASS=$(grep -o '"IR_PASS":\ *"[^"]*"' harbor.json | grep -o '"[^"]*"$' | sed -e 's/^"//' -e 's/"$//')
+    - export IR_USER=$(grep -o '"IR_USER":\ *"[^"]*"' harbor.json | grep -o '"[^"]*"$' | sed -e 's/^"//' -e 's/"$//')
+    - echo $CONFIGURE_IMAGE | base64 -d > ./configure-image-generation.sh
+    - chmod +x ./configure-image-generation.sh
+    - . ./configure-image-generation.sh
+    - export S3_ENDPOINT=$(grep -o '"S3_ENDPOINT":\ *"[^"]*"' harbor.json | grep -o '"[^"]*"$' | sed -e 's/^"//' -e 's/"$//')
+    - export AWS_ACCESS_KEY_ID=$(grep -o '"AWS_ACCESS_KEY_ID":\ *"[^"]*"' harbor.json | grep -o '"[^"]*"$' | sed -e 's/^"//' -e 's/"$//')
+    - export AWS_SECRET_ACCESS_KEY=$(grep -o '"AWS_SECRET_ACCESS_KEY":\ *"[^"]*"' harbor.json | grep -o '"[^"]*"$' | sed -e 's/^"//' -e 's/"$//')
+    - export S3_BUCKET=$(grep -o '"S3_BUCKET":\ *"[^"]*"' harbor.json | grep -o '"[^"]*"$' | sed -e 's/^"//' -e 's/"$//')
+    - rm harbor.json
+    - /kaniko/executor --context . --target=merge --dockerfile ./dockerfile.merge --build-arg CI_COMMIT_SHORT_SHA=$CI_COMMIT_SHORT_SHA --build-arg CI_COMMIT_REF_NAME=$CI_COMMIT_REF_NAME --build-arg CI_COMMIT_MESSAGE="$CI_COMMIT_MESSAGE" --cache --cache-repo=$IR_REPO_URL/kaniko-cache --cache-ttl=48h --cache-dir=/workspace --no-push --skip-unused-stages
 
 Generar imagen de la aplicación:
-  image: hub.upat.agetic.gob.bo/googlehub-proxy/kaniko-project/executor:v1.9.1-debug
+  image: hub.agcs.agetic.gob.bo/kaniko/kaniko-debug:1.35.0
   stage: release
-  dependencies:
-    - Build
-  needs:
-    - job: Build
-      artifacts: true
   rules:
-    - if: $CI_COMMIT_BRANCH =~ /test.*/
-      when: always
+    - if: $CI_COMMIT_BRANCH =~ /test/
+      when: on_success
       allow_failure: false
-    - when: never
   tags:
-    - kubernetes-runner-test
+    - k8s-uit
   script:
     - echo $CONFIGURE_NAMESPACES | base64 -d > ./configure-namespaces.sh
     - chmod +x ./configure-namespaces.sh
     - . ./configure-namespaces.sh
-    - echo "$VAULT_DOMAIN/v1/$VAULT_ROOT_PATH/data/$CLUSTER_NAME/$PATH_FOLDER/$NAMESPACE/infraestructura/harbor"
     - 'wget "$VAULT_DOMAIN/v1/$VAULT_ROOT_PATH/data/$CLUSTER_NAME/$PATH_FOLDER/$NAMESPACE/infraestructura/harbor" --header "X-Vault-Token: $VAULT_TOKEN" -O harbor.json'
-    - export IR_CHART_NAME=$(grep -o '"IR_CHART_NAME":\ *"[^"]*"' harbor.json | grep -o '"[^"]*"$' | sed -e 's/^"//' | sed -e 's/"$//')
-    - export IR_DOMAIN=$(grep -o '"IR_DOMAIN":\ *"[^"]*"' harbor.json | grep -o '"[^"]*"$' | sed -e 's/^"//' | sed -e 's/"$//')
-    - export IR_IOP_REPO=$(grep -o '"IR_IOP_REPO":\ *"[^"]*"' harbor.json | grep -o '"[^"]*"$' | sed -e 's/^"//' | sed -e 's/"$//')
-    - export IR_PASS=$(grep -o '"IR_PASS":\ *"[^"]*"' harbor.json | grep -o '"[^"]*"$' | sed -e 's/^"//' | sed -e 's/"$//')
-    - export IR_USER=$(grep -o '"IR_USER":\ *"[^"]*"' harbor.json | grep -o '"[^"]*"$' | sed -e 's/^"//' | sed -e 's/"$//')
+    - export IR_CHART_NAME=$(grep -o '"IR_CHART_NAME":\ *"[^"]*"' harbor.json | grep -o '"[^"]*"$' | sed -e 's/^"//' -e 's/"$//')
+    - export IR_DOMAIN=$(grep -o '"IR_DOMAIN":\ *"[^"]*"' harbor.json | grep -o '"[^"]*"$' | sed -e 's/^"//' -e 's/"$//')
+    - export IR_IOP_REPO=$(grep -o '"IR_IOP_REPO":\ *"[^"]*"' harbor.json | grep -o '"[^"]*"$' | sed -e 's/^"//' -e 's/"$//')
+    - export IR_PASS=$(grep -o '"IR_PASS":\ *"[^"]*"' harbor.json | grep -o '"[^"]*"$' | sed -e 's/^"//' -e 's/"$//')
+    - export IR_USER=$(grep -o '"IR_USER":\ *"[^"]*"' harbor.json | grep -o '"[^"]*"$' | sed -e 's/^"//' -e 's/"$//')
     - echo $CONFIGURE_IMAGE | base64 -d > ./configure-image-generation.sh
     - chmod +x ./configure-image-generation.sh
     - . ./configure-image-generation.sh
+    - export S3_ENDPOINT=$(grep -o '"S3_ENDPOINT":\ *"[^"]*"' harbor.json | grep -o '"[^"]*"$' | sed -e 's/^"//' -e 's/"$//')
+    - export AWS_ACCESS_KEY_ID=$(grep -o '"AWS_ACCESS_KEY_ID":\ *"[^"]*"' harbor.json | grep -o '"[^"]*"$' | sed -e 's/^"//' -e 's/"$//')
+    - export AWS_SECRET_ACCESS_KEY=$(grep -o '"AWS_SECRET_ACCESS_KEY":\ *"[^"]*"' harbor.json | grep -o '"[^"]*"$' | sed -e 's/^"//' -e 's/"$//')
+    - export S3_BUCKET=$(grep -o '"S3_BUCKET":\ *"[^"]*"' harbor.json | grep -o '"[^"]*"$' | sed -e 's/^"//' -e 's/"$//')
     - rm harbor.json
     - rm .dockerignore
-    - /kaniko/executor --context . --target=$NAMESPACE --dockerfile ./dockerfile.k8s --build-arg CI_COMMIT_SHORT_SHA=$CI_COMMIT_SHORT_SHA --build-arg CI_COMMIT_REF_NAME=$CI_COMMIT_REF_NAME --build-arg CI_COMMIT_MESSAGE="$CI_COMMIT_MESSAGE" --destination $IR_REPO_URL:$NAMESPACE --destination $IR_REPO_URL:$CI_COMMIT_SHORT_SHA
+    - /kaniko/executor --context . --target=$NAMESPACE --dockerfile ./dockerfile --build-arg CI_COMMIT_SHORT_SHA=$CI_COMMIT_SHORT_SHA --build-arg CI_COMMIT_REF_NAME=$CI_COMMIT_REF_NAME --build-arg CI_COMMIT_MESSAGE="$CI_COMMIT_MESSAGE" --destination $IR_REPO_URL:$NAMESPACE --destination $IR_REPO_URL:$CI_COMMIT_SHORT_SHA --cache --cache-repo=$IR_REPO_URL/kaniko-cache --cache-ttl=48h --cache-dir=/workspace --skip-unused-stages
 
-Desplegar la aplicación ArgoCD:
+Desplegar la aplicación en ArgoCD:
   image: alpine:latest
   stage: deploy
   dependencies:
-    - Build
     - Generar imagen de la aplicación
   needs:
-    - job: Build
-      artifacts: false
     - job: Generar imagen de la aplicación
       artifacts: false
   rules:
-    - if: $CI_COMMIT_BRANCH =~ /test.*/
-      when: always
+    - if: $CI_COMMIT_BRANCH =~ /test/
+      when: on_success
       allow_failure: false
-    - when: never
   tags:
-    - kubernetes-runner-test
+    - k8s-uit
   before_script:
     - apk update
     - apk add --no-cache curl jq yq bash
@@ -285,7 +74,6 @@ Desplegar la aplicación ArgoCD:
     - echo $CONFIGURE_NAMESPACES | base64 -d > ./configure-namespaces.sh
     - chmod +x ./configure-namespaces.sh
     - . ./configure-namespaces.sh
-    - echo "$VAULT_DOMAIN/v1/$VAULT_ROOT_PATH/data/$CLUSTER_NAME/$PATH_FOLDER/$NAMESPACE/infraestructura/harbor"
     - 'curl "$VAULT_DOMAIN/v1/$VAULT_ROOT_PATH/data/$CLUSTER_NAME/$PATH_FOLDER/$NAMESPACE/infraestructura/harbor" --header "X-Vault-Token: $VAULT_TOKEN" > harbor.json'
     - echo $(jq ".data.data" harbor.json) > harbor.json
     - export IR_CHART_NAME=$(grep -o '"IR_CHART_NAME":\ *"[^"]*"' harbor.json | grep -o '"[^"]*"$' | sed -e 's/^"//' | sed -e 's/"$//')

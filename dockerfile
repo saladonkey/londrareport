@@ -44,20 +44,20 @@ ENV CI_COMMIT_SHORT_SHA=${CI_COMMIT_SHORT_SHA} \
 
 FROM release AS production
 USER node
-CMD ["sh", "-c", "node dist/src/main"]
+CMD  ["sh", "-c",  "node dist/index"]
 EXPOSE 3000
 
 FROM release AS sandbox
 USER node
-CMD ["sh", "-c", "node dist/src/main"]
+CMD  ["sh", "-c",  "node dist/index"]
 EXPOSE 3000
 
-FROM release AS testing-cd3
+FROM release AS transversales
 USER node
-CMD ["sh", "-c", "node dist/src/main"]
+CMD  ["sh", "-c",  "node dist/index"]
 EXPOSE 3000
 
 FROM release AS development
 USER node
-CMD ["sh", "-c", "node dist/src/main"]
+CMD  ["sh", "-c",  "node dist/index"]
 EXPOSE 3000

@@ -69,7 +69,7 @@ app.post("/base64", (req: Request, res: Response) => {
     });
   } catch (e) {
     console.log(e);
-    throw res.status(500).json({
+    return res.status(500).json({
       finalizado: false,
       mensaje: "Ocurrió un error al generar el documento pdf",
       error: e,
@@ -84,7 +84,7 @@ app.post("/base64", (req: Request, res: Response) => {
 app.post("/plantilla", async (req: Request, res: Response) => {
   try {
     if (!req.body.plantilla) {
-      throw res.status(412).json({
+      return res.status(412).json({
         finalizado: false,
         mensaje: "El campo plantilla es requerido",
       });
@@ -118,9 +118,10 @@ app.post("/plantilla", async (req: Request, res: Response) => {
         cuerpo.opciones.headerHtml = resHeader.path;
         temporales.push(resHeader.file);
       } else {
-        console.log(
-          `No existe un header.ejs para la plantilla ${cuerpo.plantilla}`
-        );
+        throw `No existe un header.ejs para la plantilla ${cuerpo.plantilla}`;
+        // console.log(
+        //   `No existe un header.ejs para la plantilla ${cuerpo.plantilla}`
+        // );
       }
     }
 
@@ -134,9 +135,10 @@ app.post("/plantilla", async (req: Request, res: Response) => {
         cuerpo.opciones.footerHtml = resFooter.path;
         temporales.push(resFooter.file);
       } else {
-        console.log(
-          `No existe un footer.ejs para la plantilla ${cuerpo.plantilla}`
-        );
+        throw `No existe un footer.ejs para la plantilla ${cuerpo.plantilla}`;
+        // console.log(
+        //   `No existe un footer.ejs para la plantilla ${cuerpo.plantilla}`
+        // );
       }
     }
     const htmlEJS = render(
@@ -159,7 +161,7 @@ app.post("/plantilla", async (req: Request, res: Response) => {
     });
   } catch (e) {
     console.log(e);
-    throw res.status(500).json({
+    return res.status(500).json({
       finalizado: false,
       mensaje: "Ocurrió un error al generar el documento pdf",
       error: e,
@@ -186,13 +188,13 @@ app.get("/html", (req: Request, res: Response) => {
 app.post("/multiplantilla", async (req: Request, res: Response) => {
   try {
     if (!req.body.plantillas) {
-      throw res.status(412).json({
+      return res.status(412).json({
         finalizado: false,
         mensaje: "El campo plantillas es requerido",
       });
     }
     if (req.body.plantillas.length === 0) {
-      throw res.status(412).json({
+      return res.status(412).json({
         finalizado: false,
         mensaje: "El campo plantillas contener al menos una plantilla",
       });
@@ -229,9 +231,10 @@ app.post("/multiplantilla", async (req: Request, res: Response) => {
           cuerpo.opciones.headerHtml = resHeader.path;
           temporales.push(resHeader.file);
         } else {
-          console.log(
-            `No existe un header.ejs para la plantilla ${cuerpo.plantilla}`
-          );
+          throw `No existe un header.ejs para la plantilla ${cuerpo.plantilla}`;
+          // console.log(
+          //   `No existe un header.ejs para la plantilla ${cuerpo.plantilla}`
+          // );
         }
       }
 
@@ -245,9 +248,10 @@ app.post("/multiplantilla", async (req: Request, res: Response) => {
           cuerpo.opciones.footerHtml = resFooter.path;
           temporales.push(resFooter.file);
         } else {
-          console.log(
-            `No existe un footer.ejs para la plantilla ${cuerpo.plantilla}`
-          );
+          throw `No existe un footer.ejs para la plantilla ${cuerpo.plantilla}`;
+          // console.log(
+          //   `No existe un footer.ejs para la plantilla ${cuerpo.plantilla}`
+          // );
         }
       }
       const htmlEJS = render(
@@ -298,7 +302,7 @@ app.post("/multiplantilla", async (req: Request, res: Response) => {
     });
   } catch (e) {
     console.log(e);
-    throw res.status(500).json({
+    return res.status(500).json({
       finalizado: false,
       mensaje: "Ocurrió un error al generar el documento pdf",
       error: e,

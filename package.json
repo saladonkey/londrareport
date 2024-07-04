@@ -1,6 +1,6 @@
 {
   "name": "reporteador-backend",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Proyecto para generar reportes de html a pdf",
   "private": true,
   "author": "agetic@agetic.gob.bo",

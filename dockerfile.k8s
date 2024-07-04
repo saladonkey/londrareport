@@ -1,4 +1,4 @@
-FROM hub.upat.agetic.gob.bo/dockerhub-proxy/surnet/alpine-node-wkhtmltopdf:18.12.1-0.12.6-small AS build
+FROM surnet/alpine-node-wkhtmltopdf:20.11.0-0.12.6-full AS build
 RUN mkdir -p /home/node/app/node_modules && chown -R node:node /home/node/app
 WORKDIR /home/node/app
 

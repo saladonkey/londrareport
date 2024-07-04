@@ -5,8 +5,8 @@
 | Nombre        | Versión   | Descripción                                            | Instalación                                    |
 | ------------- | --------- | ------------------------------------------------------ | ---------------------------------------------- |
 | `Wkhtmltopdf` | ^0.12.6.1 | Aplicativo nativo para generar archivos pdf.           | https://wkhtmltopdf.org/                       |
-| `NodeJS`      | ^18       | Entorno de programación de JavaScript.                 | `nvm install 18` https://github.com/nvm-sh/nvm |
-| `NPM`         | ^9        | Gestor de paquetes de NodeJS.                          | `npm install -g npm@9.1.1`                     |
+| `NodeJS`      | ^20       | Entorno de programación de JavaScript.                 | `nvm install 20` https://github.com/nvm-sh/nvm |
+| `NPM`         | ^10       | Gestor de paquetes de NodeJS.                          | `npm install -g npm@10.1.1`                     |
 | `PM2`         | ^5.2      | Gestor avanzado de procesos de producción para NodeJS. | `npm install -g pm2@5.2`                       |
 
 ## 2. Instalación

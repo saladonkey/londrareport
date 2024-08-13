@@ -2,18 +2,19 @@ import { existsSync, readFileSync, writeFileSync } from "fs";
 import { PDFDocument, StandardFonts, degrees, rgb } from "pdf-lib";
 import wkhtmltopdf from "wkhtmltopdf";
 import { v4 as uuidv4 } from "uuid";
-import { render, renderFile } from "ejs";
+import { render } from "ejs";
 import { config } from "dotenv";
+import { constantes } from "./constants";
 config();
 
 export function readHtml(path: string) {
-  const rutaProyecto = process.cwd();
-  return readFileSync(`${rutaProyecto}/${path}`).toString("utf-8");
+  // const rutaProyecto = process.cwd();
+  return readFileSync(path).toString("utf-8");
 }
 
 export function existFile(path: string) {
-  const rutaProyecto = process.cwd();
-  return existsSync(`${rutaProyecto}/${path}`);
+  // const rutaProyecto = process.cwd();
+  return existsSync(path);
 }
 
 export function convertParamsToQuery(params: any) {
@@ -64,16 +65,15 @@ export function generateEjsToHtml(
   template: string,
   section: string
 ) {
-  const rutaProyecto = process.cwd();
   const code = uuidv4();
-  const rutaArchivo = `${rutaProyecto}/public/temp/${code}.html`;
+  const rutaArchivo = `${constantes.public}/temp/${code}.html`;
   const htmlEJS = render(
-    readHtml(`templates/${template}/${section}.ejs`),
+    readHtml(`${constantes.templates}/${template}/${section}.ejs`),
     params
   );
   writeFileSync(rutaArchivo, htmlEJS, "utf-8");
   return {
-    path: `http://localhost:${process.env.PORT || 3000}/temp/${code}.html`,
+    path: `${constantes.public}/temp/${code}.html`,
     file: `${code}.html`,
   };
 }

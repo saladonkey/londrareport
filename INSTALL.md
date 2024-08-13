@@ -6,7 +6,7 @@
 | ------------- | --------- | ------------------------------------------------------ | ---------------------------------------------- |
 | `Wkhtmltopdf` | ^0.12.6.1 | Aplicativo nativo para generar archivos pdf.           | https://wkhtmltopdf.org/                       |
 | `NodeJS`      | ^20       | Entorno de programación de JavaScript.                 | `nvm install 20` https://github.com/nvm-sh/nvm |
-| `NPM`         | ^10       | Gestor de paquetes de NodeJS.                          | `npm install -g npm@10.1.1`                     |
+| `NPM`         | ^10       | Gestor de paquetes de NodeJS.                          | `npm install -g npm@10.1.1`                    |
 | `PM2`         | ^5.2      | Gestor avanzado de procesos de producción para NodeJS. | `npm install -g pm2@5.2`                       |
 
 ## 2. Instalación
@@ -68,6 +68,14 @@ npm run build
 pm2 start ecosystem.config.js
 ```
 
+## Creación de carpetas necesarias para el proyecto
+Crear las siguientes carpetas dentro de los NFS's para el correcto funcionamiento de la aplicación
+```bash
+# Carpeta para generar html's temporales
+<STORAGE_NFS_PUBLIC>/temp
+```
+Nota: Dar permisos de lectura y escritura a los NFS's y las carpetas creadas
+
 ## Ejecución de la aplicación con Docker (Docker Requerido)
 
 ```bash
@@ -85,8 +93,11 @@ docker run -dp <PUERTO_LOCAL>:3000 <NOMBRE_CONTENEDOR>
 
 **Datos de despliegue**
 
-| Variable | Valor por defecto | Descripción                                  |
-| -------- | ----------------- | -------------------------------------------- |
-| `PORT`   | `3000`            | Puerto en el que se levantará la aplicación. |
+| Variable                | Valor por defecto | Descripción                                                                                   |
+| ----------------------- | ----------------- | --------------------------------------------------------------------------------------------- |
+| `PORT`                  | `3000`            | Puerto en el que se levantará la aplicación.                                                  |
+| `STORAGE_NFS_TEMPLATES` | `templates`       | Directorio de plantillas ejs.                                                                 |
+| `STORAGE_NFS_PUBLIC`    | `public`          | Directorio público donde se obtendrán los recursos para las plantillas(js, css, img, etc...). |
+| `STORAGE_NFS_TEMP`      | `temp`            | Directorio de archivos temporales para la generación de base64                                |
 
 \*\*\* La URL de despliegue sería: `http://localhost:3000/`

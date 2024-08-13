@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
@@ -16,6 +16,7 @@
         font-family: "Poppins", sans-serif;
       }
     </style>
+    <script src="<%= plantilla %>/js/qr.js"></script>
   </head>
   <body>
     <h1><%= example %> (Variable example)</h1>
@@ -35,7 +36,21 @@
         alt=""
         width="400px"
       />
+      <img
+        src="<%= plantilla %>/img/ejemplo.jpg"
+        alt=""
+        width="400px"
+      />
       <br />
+      <div id="qrcode"></div>
     </div>
+
+    <script type="text/javascript">
+      var qrcode = new QRCode(document.getElementById("qrcode"), {
+        text: "Ejemplo de ejecucion de javascript dentro de las plantillas",
+        width: 300,
+        height: 300,
+      });
+    </script>
   </body>
 </html>

@@ -194,3 +194,14 @@ Se debe enviar como parámetro "wkWaterMark" dentro de la petición
 }
 ```
 Si se requiere una personalización más compleja se puede modificar los parámetros del en el documento `/utils/index.ts` en la función `waterMarkFile`
+
+**Uso de recursos públicos dentro de las plantilas**
+
+Para crear una plantilla con recursos públicos se debe realizar lo siguiente:
+- Crear el directorio con el nombre de la plantilla en el NFS de plantillas `STORAGE_NFS_TEMPLATES`
+- Crear el directorio con el nombre de la plantilla en el NFS de recursos públicos `STORAGE_NFS_PUBLIC` y crear/copiar dentro del directorio creado los recursos js, css, img, etc... que se requieran renderizar/ejecutar dentro de las plantillas
+- Para invocar un recurso público dentro de las plantillas usar la variable ejs `<%= plantilla %>` (ejemplo: `<img src="<%= plantilla %>/img/ejemplo.jpg" alt="" width="400px" />`)
+
+Nota: Los nombres de las plantillas deben tener el mismo nombre en los NFS's para que la aplicación pueda leerlos de forma correcta
+
+Para plasmar con un ejemplo el uso de recursos públicos y ejecución de javascript dentro de las plantillas revisar la pĺantilla `ejemplo`

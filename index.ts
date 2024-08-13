@@ -12,14 +12,16 @@ import {
 } from "./utils";
 import { render } from "ejs";
 import { PDFDocument } from "pdf-lib";
+import { constantes } from "./utils/constants";
 
 dotenv.config();
 
 const app: Express = express();
-const port = process.env.PORT || 3000;
 
 app.use(express.json({ limit: "50mb" }));
-app.use(express.static("public"));
+app.use(express.static(constantes.public));
+
+const SERVER = `http://localhost:${constantes.port}`;
 
 app.get("/", (req: Request, res: Response) => {
   res.send("Servicio funcionando correctamente");
@@ -36,7 +38,7 @@ app.post("/base64", (req: Request, res: Response) => {
       cuerpo.opciones = {};
     }
     // Creamos el archivo en el directorio
-    const rutaArchivo = `temp/${uuidv4()}.pdf`;
+    const rutaArchivo = `${constantes.temp}/${uuidv4()}.pdf`;
     cuerpo.opciones.output = rutaArchivo;
     if (!cuerpo.opciones.pageSize) {
       cuerpo.opciones.pageSize = "Letter";
@@ -94,9 +96,11 @@ app.post("/plantilla", async (req: Request, res: Response) => {
       cuerpo.opciones = {};
     }
     // Añadimos el puerto de la aplicación para lectura de archivos públicos del servidor
-    cuerpo.datos.port = process.env.PORT || 3000;
+    cuerpo.datos.port = constantes.port;
+    // Añadimos el nombre de la plantilla para lectura de archivos públicos del servidor
+    cuerpo.datos.plantilla = `${SERVER}/${cuerpo.plantilla}`;
     // Creamos el archivo en el directorio
-    const rutaArchivo = `temp/${uuidv4()}.pdf`;
+    const rutaArchivo = `${constantes.temp}/${uuidv4()}.pdf`;
     cuerpo.opciones.output = rutaArchivo;
     if (!cuerpo.opciones.pageSize) {
       cuerpo.opciones.pageSize = "Letter";
@@ -109,7 +113,7 @@ app.post("/plantilla", async (req: Request, res: Response) => {
 
     // Creación y conversión a base64 del archivo pdf
     if (cuerpo.header) {
-      if (existFile(`templates/${cuerpo.plantilla}/header.ejs`)) {
+      if (existFile(`${constantes.templates}/${cuerpo.plantilla}/header.ejs`)) {
         const resHeader = generateEjsToHtml(
           cuerpo.header,
           cuerpo.plantilla,
@@ -126,7 +130,7 @@ app.post("/plantilla", async (req: Request, res: Response) => {
     }
 
     if (cuerpo.footer) {
-      if (existFile(`templates/${cuerpo.plantilla}/footer.ejs`)) {
+      if (existFile(`${constantes.templates}/${cuerpo.plantilla}/footer.ejs`)) {
         const resFooter = generateEjsToHtml(
           cuerpo.footer,
           cuerpo.plantilla,
@@ -142,7 +146,7 @@ app.post("/plantilla", async (req: Request, res: Response) => {
       }
     }
     const htmlEJS = render(
-      readHtml(`templates/${req.body.plantilla}/index.ejs`),
+      readHtml(`${constantes.templates}/${req.body.plantilla}/index.ejs`),
       cuerpo.datos
     );
     await createDocumentWk(htmlEJS, cuerpo.opciones);
@@ -153,7 +157,7 @@ app.post("/plantilla", async (req: Request, res: Response) => {
       base64 = readFileSync(rutaArchivo, { encoding: "base64" });
     }
     unlinkSync(rutaArchivo);
-    temporales.map((item) => unlinkSync(`public/temp/${item}`));
+    temporales.map((item) => unlinkSync(`${constantes.public}/temp/${item}`));
     return res.json({
       finalizado: true,
       mensaje: "El documento fúe generado exitosamente",
@@ -175,7 +179,7 @@ app.post("/plantilla", async (req: Request, res: Response) => {
 app.get("/html", (req: Request, res: Response) => {
   const query = req.query;
   const htmlEJS = render(
-    readHtml(`templates/${query.plantilla}/${query.seccion}.ejs`),
+    readHtml(`${constantes.templates}/${query.plantilla}/${query.seccion}.ejs`),
     query
   );
   res.send(htmlEJS);
@@ -208,9 +212,11 @@ app.post("/multiplantilla", async (req: Request, res: Response) => {
         cuerpo.opciones = {};
       }
       // Añadimos el puerto de la aplicación para lectura de archivos públicos del servidor
-      cuerpo.datos.port = process.env.PORT || 3000;
+      cuerpo.datos.port = constantes.port;
+      // Añadimos el nombre de la plantilla para lectura de archivos públicos del servidor
+      cuerpo.datos.plantilla = `${SERVER}/${cuerpo.plantilla}`;
       // Creamos el archivo en el directorio
-      const rutaArchivo = `temp/${uuidv4()}.pdf`;
+      const rutaArchivo = `${constantes.temp}/${uuidv4()}.pdf`;
       documentosPdf.push(rutaArchivo);
       cuerpo.opciones.output = rutaArchivo;
       if (!cuerpo.opciones.pageSize) {
@@ -222,7 +228,9 @@ app.post("/multiplantilla", async (req: Request, res: Response) => {
 
       // Creación y conversión a base64 del archivo pdf
       if (cuerpo.header) {
-        if (existFile(`templates/${cuerpo.plantilla}/header.ejs`)) {
+        if (
+          existFile(`${constantes.templates}/${cuerpo.plantilla}/header.ejs`)
+        ) {
           const resHeader = generateEjsToHtml(
             cuerpo.header,
             cuerpo.plantilla,
@@ -239,7 +247,9 @@ app.post("/multiplantilla", async (req: Request, res: Response) => {
       }
 
       if (cuerpo.footer) {
-        if (existFile(`templates/${cuerpo.plantilla}/footer.ejs`)) {
+        if (
+          existFile(`${constantes.templates}/${cuerpo.plantilla}/footer.ejs`)
+        ) {
           const resFooter = generateEjsToHtml(
             cuerpo.footer,
             cuerpo.plantilla,
@@ -255,7 +265,7 @@ app.post("/multiplantilla", async (req: Request, res: Response) => {
         }
       }
       const htmlEJS = render(
-        readHtml(`templates/${cuerpo.plantilla}/index.ejs`),
+        readHtml(`${constantes.templates}/${cuerpo.plantilla}/index.ejs`),
         cuerpo.datos
       );
       await createDocumentWk(htmlEJS, cuerpo.opciones);
@@ -273,7 +283,7 @@ app.post("/multiplantilla", async (req: Request, res: Response) => {
       );
       const pdfB = await PDFDocument.load(readFileSync(documentosPdf[i + 1]));
       if (rutaArchivoMergeado === "") {
-        rutaArchivoMergeado = `temp/${uuidv4()}.pdf`;
+        rutaArchivoMergeado = `${constantes.temp}/${uuidv4()}.pdf`;
       }
       const copiedPagesA = await mergedPdf.copyPages(
         pdfA,
@@ -293,7 +303,7 @@ app.post("/multiplantilla", async (req: Request, res: Response) => {
     let base64 = "";
     base64 = readFileSync(rutaArchivoMergeado, { encoding: "base64" });
     unlinkSync(rutaArchivoMergeado);
-    temporales.map((elem) => unlinkSync(`public/temp/${elem}`));
+    temporales.map((elem) => unlinkSync(`${constantes.public}/temp/${elem}`));
     documentosPdf.map((temp) => unlinkSync(temp));
     return res.json({
       finalizado: true,
@@ -310,8 +320,8 @@ app.post("/multiplantilla", async (req: Request, res: Response) => {
   }
 });
 
-app.listen(port, () => {
+app.listen(constantes.port, () => {
   console.log(
-    `⚡️[server]: El servicio esta corriendo en http://localhost:${port}`
+    `⚡️[server]: El servicio esta corriendo en el puerto ${constantes.port}`
   );
 });

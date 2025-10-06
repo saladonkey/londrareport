@@ -15,7 +15,7 @@
 
 ```bash
 # Clonación del proyecto
-git clone https://gitlab.agetic.gob.bo/agetic/agetic/transversales/reporteador/reporteador-backend.git
+git clone https://gitlab.softwarelibre.gob.bo/agetic/correspondencia/reporteador-backend.git
 
 # Ingresamos dentro de la carpeta del proyecto
 cd reporteador-backend

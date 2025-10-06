@@ -8,9 +8,6 @@ COPY --chown=node:node package*.json ./
 
 USER node
 
-RUN npm set registry https://registry.agcs.agetic.gob.bo/ && \
-    npm set strict-ssl false
-
 RUN npm ci --prefer-offline --progress=false --no-audit 
 
 FROM base AS build
